@@ -1,0 +1,44 @@
+# GitLab CI/CD configuration for deploying React app to GitLab Pages
+image: node:18
+
+stages:
+  - build
+  - deploy
+
+variables:
+  # This will be your public URL: https://yourusername.gitlab.io/expiry-date-tracker
+  PUBLIC_URL: "https://$CI_PROJECT_NAMESPACE.gitlab.io/$CI_PROJECT_NAME"
+
+cache:
+  paths:
+    - frontend/node_modules/
+
+# Build the React application
+build:
+  stage: build
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/build/
+    expire_in: 1 hour
+  only:
+    - main
+    - master
+
+# Deploy to GitLab Pages
+pages:
+  stage: deploy
+  script:
+    - mkdir public
+    - cp -r frontend/build/* public/
+  artifacts:
+    paths:
+      - public
+  dependencies:
+    - build
+  only:
+    - main
+    - master
